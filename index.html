@@ -1355,14 +1355,15 @@
         </div>
       `;
 
-      const activeAgr = agr.filter((r) => r.Status === "Active").length;
-      const specimensAcc = inst.filter((r) => r.Indicator === "New specimens accessioned").reduce((s, r) => s + (Number(r.Value) || 0), 0);
-      const hubImaged = hub.filter((r) => /imaged/i.test(r.Output)).reduce((s, r) => s + (Number(r.Count) || 0), 0);
+      const activePartnerCount = new Set(agr.filter((r) => r.Status === "Active").map((r) => r.Partner).filter(Boolean)).size;
+      const totalPartnerCount = new Set(pf.map((r) => r.Partner).filter(Boolean)).size;
+      const papersPublished = inst.filter((r) => r.Indicator === "Number of papers published based on collection").reduce((s, r) => s + (Number(r.Value) || 0), 0);
+      const zoologyImaged = hub.filter((r) => r.Output === "Zoology type specimens imaged").reduce((s, r) => s + (Number(r.Count) || 0), 0);
 
       document.getElementById("ovStrip").innerHTML = `
-        <div class="strip-card"><span class="label">Active Partner Agreements</span><span class="val">${activeAgr} / ${agr.length}</span></div>
-        <div class="strip-card"><span class="label">New Specimens Accessioned</span><span class="val">${fmtInt(specimensAcc)}</span></div>
-        <div class="strip-card"><span class="label">Hub Specimens &amp; Docs Imaged</span><span class="val">${fmtInt(hubImaged)}</span></div>
+        <div class="strip-card"><span class="label">Partners with Active Agreements</span><span class="val">${activePartnerCount} / ${totalPartnerCount}</span></div>
+        <div class="strip-card"><span class="label">Papers Published (Collections)</span><span class="val">${fmtInt(papersPublished)}</span></div>
+        <div class="strip-card"><span class="label">Zoology Type Specimens Imaged</span><span class="val">${fmtInt(zoologyImaged)}</span></div>
         <div class="strip-card"><span class="label">Hub Tools &amp; Resources</span><span class="val">${tools.length}</span></div>
       `;
 
